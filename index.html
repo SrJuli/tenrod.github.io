@@ -721,7 +721,52 @@ function verDescripcion(i){
     lineHeight:"1.7", fontSize:"14px", color:"#3c3c3c",
     overflowWrap:"anywhere"
   });
-  contenido.textContent=p.descripcion;
+  // Para 32009 X, la descripción se presenta agrupada por marca,
+  // respetando el orden de las marcas y de los textos del Excel.
+  const aplicaciones32009 = [
+    ["ALFA ROMEO", "CAJA LATERAL DE CORONA 145-145/164 m 3,0 12 v V6/166-GT-SPIDER"],
+    ["ARO", "Rueda delantera ARO 4x4"],
+    ["CHEVROLET", "CAJA Laterasl de corona CAPTIVA AWD M 2,0 16V VCDI Diesel · Rueda Delantera Luv 4x4/ S-10 M 2,8/ TrailBlazer 4x4 c/ABS Interior/ Trailblazer 4x4 2,8"],
+    ["CITROEN", "CAJA Lateral de corona Jumper 2,2 16 V 130CV HDI Puma"],
+    ["FIAT", "CAJA LAT, de corona 500 ABARTH 1,4 Turbo/ 95CV/ ARGO 1,8 16V E-Torqu/ BARCHETA/BRAVA/BRAVO/Cuope/Cronos/DUCATO/GRANS SIENA/IDEA/LINEAMAREA/PALIO/PUNTOSIENA/STILO/STRADA/TIPO/UNO"],
+    ["HONDA", "RUEDA DELANTERA PASSPORT"],
+    ["HYUNDAI", "CAJA Lat. Corona SANTA FE 4WD/TUCSON 2,7 24 VV6-2,4"],
+    ["ISUZU", "RUEDA DEL PICK UP 4x4/AMIGO/TROOPER"],
+    ["KIA", "CAJA CARENS-CARNIVAL-CERES-OPIRUS- RONDO"],
+    ["LANCIA", "La descripción no detalla una aplicación separada para esta marca."],
+    ["MERCEDES BENZ", "CAJA Lat. CORONA A200-B200-CLA200"],
+    ["MITSUBISHI", "CAJA ECLIPSE/GALANT/LANCER"],
+    ["PEUGEOT", "CAJA Lat. corona 605/BOXER"],
+    ["RENAULT", "CAJA Lat Corona DUSTER/FLUENCE/KOLEOS/MASTER/MEGANE II-III/TRAFIC 5ta"],
+    ["SSANG YONG", "RUEDA delantera MUSSO/REXTON"]
+  ];
+
+  if (String(p.n || "").trim().toUpperCase() === "32009 X") {
+    contenido.style.whiteSpace = "normal";
+    contenido.style.padding = "14px 18px";
+    aplicaciones32009.forEach(([marca, detalle]) => {
+      const bloque = document.createElement("div");
+      Object.assign(bloque.style, {
+        padding: "12px 14px", marginBottom: "9px", border: "1px solid #eee",
+        borderLeft: "4px solid #f58220", borderRadius: "10px", background: "#fff"
+      });
+      const nombre = document.createElement("div");
+      nombre.textContent = marca;
+      Object.assign(nombre.style, {
+        color: "#d9650b", fontSize: "13px", fontWeight: "800",
+        letterSpacing: ".5px", marginBottom: "5px"
+      });
+      const texto = document.createElement("div");
+      texto.textContent = detalle;
+      Object.assign(texto.style, {
+        color: "#3c3c3c", fontSize: "13px", lineHeight: "1.55", overflowWrap: "anywhere"
+      });
+      bloque.append(nombre, texto);
+      contenido.appendChild(bloque);
+    });
+  } else {
+    contenido.textContent = p.descripcion;
+  }
 
   const pie=document.createElement("div");
   Object.assign(pie.style,{
