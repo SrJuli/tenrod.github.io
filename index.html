@@ -667,6 +667,25 @@ function show(a){
 
   $("count").textContent="("+a.length+")";
 }
+function separarBloquesTexto(valor){
+  return String(valor || "").trim().split(/\s{5,}/).map(x=>x.trim()).filter(Boolean);
+}
+
+function separarVehiculos(valor){
+  const texto=String(valor || "").trim();
+  if(!texto) return [];
+  // El Excel puede traer vehículos separados por comas o por bloques de espacios.
+  const partes=texto.includes(",") ? texto.split(",") : separarBloquesTexto(texto);
+  return partes.map(x=>x.trim()).filter(Boolean);
+}
+
+function obtenerGruposDescripcion(producto){
+  const vehiculos=Array.isArray(producto.v) ? producto.v : separarVehiculos(producto.v);
+  const detalles=separarBloquesTexto(producto.descripcion);
+  if(!vehiculos.length || !detalles.length || vehiculos.length!==detalles.length) return null;
+  return vehiculos.map((vehiculo,i)=>[vehiculo,detalles[i]]);
+}
+
 function verDescripcion(i){
   const p=current[i];
   if(!p || !p.descripcion)return;
@@ -721,51 +740,34 @@ function verDescripcion(i){
     lineHeight:"1.7", fontSize:"14px", color:"#3c3c3c",
     overflowWrap:"anywhere"
   });
-  // Para 32009 X, la descripción se presenta agrupada por marca,
-  // respetando el orden de las marcas y de los textos del Excel.
-  const aplicaciones32009 = [
-    ["ALFA ROMEO", "CAJA LATERAL DE CORONA 145-145/164 m 3,0 12 v V6/166-GT-SPIDER"],
-    ["ARO", "Rueda delantera ARO 4x4"],
-    ["CHEVROLET", "CAJA Laterasl de corona CAPTIVA AWD M 2,0 16V VCDI Diesel · Rueda Delantera Luv 4x4/ S-10 M 2,8/ TrailBlazer 4x4 c/ABS Interior/ Trailblazer 4x4 2,8"],
-    ["CITROEN", "CAJA Lateral de corona Jumper 2,2 16 V 130CV HDI Puma"],
-    ["FIAT", "CAJA LAT, de corona 500 ABARTH 1,4 Turbo/ 95CV/ ARGO 1,8 16V E-Torqu/ BARCHETA/BRAVA/BRAVO/Cuope/Cronos/DUCATO/GRANS SIENA/IDEA/LINEAMAREA/PALIO/PUNTOSIENA/STILO/STRADA/TIPO/UNO"],
-    ["HONDA", "RUEDA DELANTERA PASSPORT"],
-    ["HYUNDAI", "CAJA Lat. Corona SANTA FE 4WD/TUCSON 2,7 24 VV6-2,4"],
-    ["ISUZU", "RUEDA DEL PICK UP 4x4/AMIGO/TROOPER"],
-    ["KIA", "CAJA CARENS-CARNIVAL-CERES-OPIRUS- RONDO"],
-    ["LANCIA", "La descripción no detalla una aplicación separada para esta marca."],
-    ["MERCEDES BENZ", "CAJA Lat. CORONA A200-B200-CLA200"],
-    ["MITSUBISHI", "CAJA ECLIPSE/GALANT/LANCER"],
-    ["PEUGEOT", "CAJA Lat. corona 605/BOXER"],
-    ["RENAULT", "CAJA Lat Corona DUSTER/FLUENCE/KOLEOS/MASTER/MEGANE II-III/TRAFIC 5ta"],
-    ["SSANG YONG", "RUEDA delantera MUSSO/REXTON"]
-  ];
-
-  if (String(p.n || "").trim().toUpperCase() === "32009 X") {
-    contenido.style.whiteSpace = "normal";
-    contenido.style.padding = "14px 18px";
-    aplicaciones32009.forEach(([marca, detalle]) => {
-      const bloque = document.createElement("div");
-      Object.assign(bloque.style, {
-        padding: "12px 14px", marginBottom: "9px", border: "1px solid #eee",
-        borderLeft: "4px solid #f58220", borderRadius: "10px", background: "#fff"
+  // Agrupa cada bloque de descripción con el vehículo correspondiente.
+  // Si las cantidades no coinciden, conserva el texto original para no asignar mal.
+  const grupos=obtenerGruposDescripcion(p);
+  if(grupos){
+    contenido.style.whiteSpace="normal";
+    contenido.style.padding="14px 18px";
+    grupos.forEach(([vehiculo,detalle])=>{
+      const bloque=document.createElement("div");
+      Object.assign(bloque.style,{
+        padding:"12px 14px", marginBottom:"9px", border:"1px solid #eee",
+        borderLeft:"4px solid #f58220", borderRadius:"10px", background:"#fff"
       });
-      const nombre = document.createElement("div");
-      nombre.textContent = marca;
-      Object.assign(nombre.style, {
-        color: "#d9650b", fontSize: "13px", fontWeight: "800",
-        letterSpacing: ".5px", marginBottom: "5px"
+      const nombre=document.createElement("div");
+      nombre.textContent=vehiculo;
+      Object.assign(nombre.style,{
+        color:"#d9650b", fontSize:"13px", fontWeight:"800",
+        letterSpacing:".5px", marginBottom:"5px"
       });
-      const texto = document.createElement("div");
-      texto.textContent = detalle;
-      Object.assign(texto.style, {
-        color: "#3c3c3c", fontSize: "13px", lineHeight: "1.55", overflowWrap: "anywhere"
+      const texto=document.createElement("div");
+      texto.textContent=detalle;
+      Object.assign(texto.style,{
+        color:"#3c3c3c", fontSize:"13px", lineHeight:"1.55", overflowWrap:"anywhere"
       });
-      bloque.append(nombre, texto);
+      bloque.append(nombre,texto);
       contenido.appendChild(bloque);
     });
-  } else {
-    contenido.textContent = p.descripcion;
+  }else{
+    contenido.textContent=p.descripcion;
   }
 
   const pie=document.createElement("div");
@@ -1567,7 +1569,7 @@ async function changeClientPassword(id){
         cantMinima:+r.Cant_Minima||0,
 
         
-       v:String(r.Vehiculo||"").split(",").map(x=>x.trim()).filter(Boolean),
+       v:separarVehiculos(r.Vehiculo),
 p:String(r.Posicion||"").split(",").map(x=>x.trim()).filter(Boolean),
 stock:+r.Stock||0,
 oferta:String(r.Oferta||"").trim().toUpperCase()==="SI"
@@ -1837,7 +1839,7 @@ async function loadProducts(){
     descCantidad:Number(p.desc_cantidad||0),
     cantMinima:Number(p.cant_minima||0),
     
-   v:String(p.vehiculo||"").split(",").map(x=>x.trim()).filter(Boolean),
+   v:separarVehiculos(p.vehiculo),
     p:String(p.posicion||"").split(",").map(x=>x.trim()).filter(Boolean),
 stock:Number(p.stock||0),
 oferta:p.oferta===true,
