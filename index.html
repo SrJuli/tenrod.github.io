@@ -236,6 +236,29 @@ transform:scale(1.20);
 .card .cartbtn:hover{background:#df6e00}
 @media(max-width:650px){.grid{grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px}.card.product-card{padding:13px}.product-photo-wrap{height:165px}.product-number{font-size:22px}}
 
+
+/* Banners discretos del catálogo: debajo del saludo y arriba del buscador */
+.catalog-banners{margin:12px 0 16px;display:grid;gap:9px}
+.offers-strip{width:100%;min-height:43px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:8px 14px;border:0;border-left:4px solid #f57c00;border-radius:9px;background:#202020;color:#fff;cursor:pointer;font:inherit;text-align:center}
+.offers-label{color:#ff9a35;font-weight:800;letter-spacing:.5px}
+.offers-copy{font-size:13px;color:#eee}
+.offers-action{font-size:12px;font-weight:800;color:#ff9a35}
+.offers-strip:hover{background:#303030}
+.catalog-brands{background:#ededed;border:1px solid #e2e2e2;border-radius:9px;padding:8px 0 9px;overflow:hidden}
+.catalog-brands-title{text-align:center;font-size:11px;font-weight:800;letter-spacing:1.2px;color:#555;margin:0 0 7px}
+.brands-marquee{width:100%;overflow:hidden}
+.brands-track{display:flex;width:max-content;animation:tenrod-brands-scroll 42s linear infinite}
+.brands-group{display:flex;align-items:center;gap:34px;padding:0 17px}
+.brands-group img{width:72px;height:35px;object-fit:contain;flex:0 0 auto;mix-blend-mode:multiply}
+.catalog-brands:hover .brands-track{animation-play-state:paused}
+@keyframes tenrod-brands-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:650px){
+ .offers-strip{gap:5px 9px;padding:9px 8px}
+ .offers-copy{font-size:12px}
+ .brands-group{gap:24px}
+ .brands-group img{width:62px;height:31px}
+}
+@media(prefers-reduced-motion:reduce){.brands-track{animation:none}}
 </style></head><body>
  
 
@@ -441,6 +464,55 @@ style="width:200px; height:115px; object-fit:contain;"
   👋 <b>¡Bienvenido, <span id="welcomeName"></span>!</b>
   <br>
   <span>Ya podés consultar tu lista de precios.</span>
+</div>
+<div class="catalog-banners">
+  <button class="offers-strip" type="button" onclick="verOfertas()">
+    <span class="offers-label">🔥 OFERTAS</span>
+    <span class="offers-copy">Mirá todos los productos con precio especial</span>
+    <span class="offers-action">VER OFERTAS →</span>
+  </button>
+
+  <section class="catalog-brands" aria-label="Marcas que trabajamos">
+    <div class="catalog-brands-title">MARCAS QUE TRABAJAMOS</div>
+    <div class="brands-marquee">
+      <div class="brands-track">
+        <div class="brands-group">
+          <img src="Gemini_Generated_Image_giukaagiukaagiuk.jpg" alt="RDR">
+          <img src="foser.png" alt="Foster's">
+          <img src="skf.png" alt="SKF">
+          <img src="fag.png" alt="FAG">
+          <img src="nsk.png" alt="NSK">
+          <img src="ntn.png" alt="NTN">
+          <img src="koyo.png" alt="Koyo">
+          <img src="nachi.jpg" alt="NACHI">
+          <img src="timken.jpg" alt="TIMKEN">
+          <img src="ina.png" alt="INA">
+          <img src="GMB.jpg" alt="GMB">
+          <img src="Dayco.jpg" alt="DAYCO">
+          <img src="mar_240x240.png" alt="MAR">
+          <img src="WJH-BEARINGS.jpg" alt="WJH">
+          <img src="trezeguet.jpg" alt="Trezeguet">
+        </div>
+        <div class="brands-group" aria-hidden="true">
+          <img src="Gemini_Generated_Image_giukaagiukaagiuk.jpg" alt="">
+          <img src="foser.png" alt="">
+          <img src="skf.png" alt="">
+          <img src="fag.png" alt="">
+          <img src="nsk.png" alt="">
+          <img src="ntn.png" alt="">
+          <img src="koyo.png" alt="">
+          <img src="nachi.jpg" alt="">
+          <img src="timken.jpg" alt="">
+          <img src="ina.png" alt="">
+          <img src="GMB.jpg" alt="">
+          <img src="Dayco.jpg" alt="">
+          <img src="mar_240x240.png" alt="">
+          <img src="WJH-BEARINGS.jpg" alt="">
+          <img src="trezeguet.jpg" alt="">
+        </div>
+      </div>
+    </div>
+  </section>
 </div>
   <section class="box"><h2>🔎 Buscar rodamiento</h2>  <div id="catalogUpdated" style="font-size:12px;color:#888;margin:6px 0 12px;">
   Consultando fecha de actualización...
@@ -1753,6 +1825,18 @@ function measure(){
     coincideMedida(e,p.o,p.o2) &&
     coincideMedida(w,p.w,p.w2)
   ));
+}
+
+function verOfertas(){
+  $("q").value="";
+  $("v").classList.add("hidden");
+  $("m").classList.add("hidden");
+  $("brand").selectedIndex=0;
+  $("model").innerHTML='<option>Modelo</option>';
+  $("type").selectedIndex=0;
+  $("pos").innerHTML='<option value="">Ubicación</option>';
+  show(P.filter(p=>p.oferta));
+  $("results").scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 function quick(){
