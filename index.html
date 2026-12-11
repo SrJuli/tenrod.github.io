@@ -1,4 +1,7 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TEN ROD v8</title>
+<!doctype html><html lang="es">\1
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="favicon-ten-rod.png">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TEN ROD</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 body{margin:0;font-family:Arial;background:#f3f3f3;color:#222}header{background:#111;color:#fff;padding:18px;border-bottom:4px solid #f57c00}.wrap{max-width:1100px;margin:auto;padding:0 16px}.top{display:flex;justify-content:space-between;align-items:center}.logo{font-size:30px;font-weight:bold}.btn{padding:10px 14px;border:0;border-radius:8px;background:#f57c00;color:#fff;font-weight:bold;cursor:pointer}.box,.card,.panel,.userbar,.banner{margin:14px 0;padding:18px;border-radius:12px;background:#fff;box-shadow:0 2px 8px #0001}.banner{background:#222;color:#fff;padding:10px}.banner b{color:#f57c00}.search{width:100%;padding:15px;border:2px solid #ddd;border-radius:8px;font-size:17px;box-sizing:border-box}.actions{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}.actions button,.secondary{padding:10px;border:1px solid #ccc;background:#fafafa;border-radius:8px;cursor:pointer}.mode{margin-top:12px;padding:12px;background:#fafafa;border-radius:8px}.fields{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.fields>*{padding:10px;border:1px solid #ccc;border-radius:7px}.hidden{display:none}
@@ -518,7 +521,15 @@ style="width:200px; height:115px; object-fit:contain;"
   Consultando fecha de actualización...
 </div> <input id="q" class="search" placeholder="Número, equivalencia, marca, aplicación o vehículo..." oninput="quick()"><div class="actions"><button onclick="mode('v')">🚗 Buscar por vehículo</button><button onclick="mode('m')">📏 Buscar por medidas</button></div>
 <div id="v" class="mode hidden"><div class="fields"><select id="brand" onchange="models()"><option>Marca</option></select><select id="model" onchange="vehicle()"><option>Modelo</option></select><select id="type" onchange="vehicle()" style="max-width:160px;"><option value="">Qué buscás</option></select><select id="pos" onchange="vehicle()"><option value="">Ubicación</option></select></div></div>
-<div id="m" class="mode hidden"><div class="fields"><input id="mi" placeholder="Interior mm"><input id="me" placeholder="Exterior mm"><input id="mw" placeholder="Ancho mm"><button onclick="measure()">Buscar</button></div></div></section>
+<div id="m" class="mode hidden"><div class="fields"><input id="mi" placeholder="Interior mm"><input id="me" placeholder="Exterior mm"><input id="mw" placeholder="Ancho mm"><button onclick="measure()">Buscar</button></div></div>
+<div class="mode" style="margin-top:14px;background:#fff;border:1px solid #eee;">
+  <b>✍️ Búsqueda escrita</b>
+  <p style="margin:6px 0 10px;color:#666;font-size:13px;">Escribí lo que necesitás, por ejemplo: tensor Peugeot 206.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <input id="qFree" class="search" style="flex:1;min-width:220px;" placeholder="Ej.: tensor Peugeot 206" onkeydown="if(event.key==='Enter') buscarEscrita()">
+    <button class="btn" onclick="buscarEscrita()">Buscar</button>
+  </div>
+</div></section>
 <div class="markup">💰 Recargo para venta: <input id="mk" type="number" value="30" min="0" oninput="show(current)"> %</div><h2>📦 Resultados <small id="count"></small></h2><div id="results" class="grid"></div></main>
 <div class="cartbox" onclick="cartOpen()">🛒 Carrito: <b id="cc">0</b></div></div>
 
@@ -1825,6 +1836,30 @@ function measure(){
     coincideMedida(e,p.o,p.o2) &&
     coincideMedida(w,p.w,p.w2)
   ));
+}
+
+function buscarEscrita(){
+  const q=normalizarBusqueda($("qFree").value);
+  if(!q){
+    alert("Escribí qué repuesto estás buscando.");
+    return;
+  }
+
+  const terminos=q.split(" ").filter(Boolean);
+  const encontrados=P.filter(p=>{
+    // La descripción larga queda excluida: solo se muestra al tocar el autito.
+    const texto=normalizarBusqueda([
+      p.n,                 // Número
+      p.e,                 // Equivalencia
+      p.d,                 // Aplicación
+      (p.v||[]).join(" "), // Vehículo
+      (p.p||[]).join(" ")  // Ubicación
+    ].join(" "));
+    return terminos.every(t=>texto.includes(t));
+  });
+
+  show(encontrados);
+  $("results").scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 function verOfertas(){
