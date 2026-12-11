@@ -1,6 +1,6 @@
-<!doctype html><html lang="es">\1
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/png" href="favicon-ten-rod.png">
+<!doctype html><html lang="es"><head>
+<link rel="icon" href="./favicon.ico?v=3" sizes="any">
+<link rel="icon" type="image/png" href="./favicon-ten-rod.png?v=3">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TEN ROD</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
@@ -1931,17 +1931,31 @@ function closeBox(x){
 async function loadProducts(){
   if(!ready())return;
 
-  let {data,error}=await sb
-    .from("products")
-    .select("*")
-    .order("id");
+  // Supabase devuelve como máximo 1.000 filas por consulta.
+  // Descargamos en tandas para traer todo el catálogo.
+  const lote = 1000;
+  let todos = [];
+  let desde = 0;
 
-  if(error){
-    console.error("Error cargando productos:",error);
-    return;
+  while(true){
+    const {data,error}=await sb
+      .from("products")
+      .select("*")
+      .order("id")
+      .range(desde, desde + lote - 1);
+
+    if(error){
+      console.error("Error cargando productos desde la fila " + desde + ":",error);
+      alert("No se pudo completar la carga del catálogo. Revisá la conexión e intentá actualizar.");
+      return;
+    }
+
+    todos = todos.concat(data || []);
+    if(!data || data.length < lote) break;
+    desde += lote;
   }
 
-  P=data.map(p=>({
+  P=todos.map(p=>({
     n:String(p.numero||""),
     b:String(p.marca||""),
     e:String(p.equivalencia||""),
@@ -1957,15 +1971,16 @@ async function loadProducts(){
     disc:Number(p.descuento||0),
     descCantidad:Number(p.desc_cantidad||0),
     cantMinima:Number(p.cant_minima||0),
-    
-   v:separarVehiculos(p.vehiculo),
+    v:separarVehiculos(p.vehiculo),
     p:String(p.posicion||"").split(",").map(x=>x.trim()).filter(Boolean),
-stock:Number(p.stock||0),
-oferta:p.oferta===true,
+    stock:Number(p.stock||0),
+    oferta:p.oferta===true,
     foto:String(p.foto||"").trim()
   }));
-build();
-show(P);
+
+  console.log("Catálogo cargado:", P.length, "productos");
+  build();
+  show(P);
 }
 
 
